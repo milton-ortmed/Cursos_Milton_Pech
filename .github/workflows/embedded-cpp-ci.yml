@@ -1,0 +1,62 @@
+name: Embedded C++ CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify embedded C++ on host
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: Ingenieria-Software-Agentes-IA
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install verification tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ca-certificates cmake curl g++ libgtest-dev make
+
+      - name: Build Cppcheck 2.23.0
+        run: |
+          # Older Ubuntu packages report GoogleTest's registered test bodies as unused.
+          source_dir="$RUNNER_TEMP/cppcheck-source"
+          mkdir -p "$source_dir"
+          curl --fail --silent --show-error --location \
+            https://codeload.github.com/cppcheck-opensource/cppcheck/tar.gz/a49ebecab666e1a8db3341277cb72edaff372d60 \
+            | tar -xz --strip-components=1 -C "$source_dir"
+          cmake -S "$source_dir" -B "$RUNNER_TEMP/cppcheck-build" \
+            -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=Off \
+            -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/cppcheck"
+          cmake --build "$RUNNER_TEMP/cppcheck-build" --parallel 4
+          cmake --install "$RUNNER_TEMP/cppcheck-build"
+
+      - name: Build with strict compiler flags
+        run: |
+          cmake -S . -B "$RUNNER_TEMP/embedded-cpp-build"
+          cmake --build "$RUNNER_TEMP/embedded-cpp-build" --parallel --verbose
+
+      - name: Run Cppcheck
+        run: |
+          # Git does not preserve the currently empty src/ directory.
+          mkdir -p src
+          cppcheck="$RUNNER_TEMP/cppcheck/bin/cppcheck"
+          "$cppcheck" --enable=warning,style,performance,portability --std=c++17 --inline-suppr \
+            --error-exitcode=1 -I include include/uart_ring_buffer.hpp include src
+          "$cppcheck" --enable=all --library=googletest --std=c++17 --inline-suppr \
+            --error-exitcode=1 -I include tests/test_ring_buffer.cpp src
+
+      - name: Run GoogleTest suite through CTest
+        run: ctest --test-dir "$RUNNER_TEMP/embedded-cpp-build" --no-tests=error --output-on-failure --verbose
