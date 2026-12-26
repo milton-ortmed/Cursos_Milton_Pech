@@ -73,9 +73,18 @@ Todo Pull Request que introduzca código en `include/` o `src/` debe demostrar c
 ## 2. Decisión
 <Decisión concreta y reglas accionables.>
 
-## 3. Consecuencias
+## 3. Motivo
+<Por qué se eligió esta opción con los datos disponibles; si se desconoce, indicar pendiente de confirmación.>
+
+## 4. Alternativas consideradas
+<Opciones evaluadas y razones para descartarlas.>
+
+## 5. Consecuencias
 <Ventajas, desventajas y riesgos asumidos.>
 
-## 4. Criterios de Verificación
+## 6. Criterios de Verificación
 <Cómo se valida automáticamente en compilación, tests o CI.>
+
+## 7. Reconsiderar cuando
+<Condiciones observables que justificarían revisar la decisión.>
 ```
