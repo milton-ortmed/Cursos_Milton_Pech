@@ -34,6 +34,11 @@ Aplica las pautas de diseño al planificar, implementar o revisar cambios de C++
 - **TDD, cuando se acuerde para la tarea:** toma un escenario de la spec y escribe una prueba GoogleTest. Confirma que falla por el motivo esperado, implementa lo mínimo para que pase y refactoriza con la prueba en verde. Tras el último cambio, ejecuta la suite completa con CTest. Registra la evidencia de fallo y éxito; si la prueba ya pasaba, indícalo. No debilites pruebas existentes para obtener un resultado verde.
 - **Feature flags:** introduce una solo si la spec requiere elegir entre comportamientos. Distingue una opción de compilación por placa de un cambio en tiempo de ejecución. Define en la spec ambos comportamientos, el valor por defecto, qué ocurre si falta la configuración y quién controla la activación. Verifica ambos estados y, si pueden cambiar en ejecución, las transiciones que afecten el estado o las operaciones en curso. Si la flag es temporal, indica cuándo retirarla.
 
+### Diagnóstico y observabilidad
+
+- **Errores:** identifica dónde se origina el fallo: requisitos, firma o contrato, lógica, driver, configuración o prueba. Corrige la causa; no cambies la firma, la spec ni las expectativas de un test solo para que pase. Si el contrato es ambiguo o contradice la prueba, pide aclaración. Usa los códigos de retorno del módulo para los errores esperados, según el ADR-0001.
+- **Observabilidad:** añade logs, contadores, métricas o trazas solo cuando la spec los pida. Define qué evento se observa, cómo se recoge y cómo verificar la señal. Respeta los límites de RAM, tiempo y concurrencia: en una ISR, evita el formateo de texto y las operaciones bloqueantes; difiere la salida a un contexto apropiado. No registres secretos ni datos personales.
+
 ---
 
 ## 2. Verificación de Compilación Estricta
@@ -77,6 +82,9 @@ clang-tidy -p "$b" src/*.cpp
 
 ## 4. Pruebas Unitarias (`ctest`)
 
+- Vincula cada criterio de aceptación a una prueba o a la evidencia adecuada. Para los comportamientos probados, usa nombres descriptivos y comprueba resultados observables, incluidos los casos de error pertinentes. Cada prueba nueva debe poder detectar una regresión del comportamiento que declara verificar.
+- Si usas un *fake*, haz que respete el contrato de la dependencia real, incluidos los resultados, los errores y los cambios de estado. Comprueba detalles internos solo cuando formen parte del contrato.
+
 Ejecuta la suite completa de pruebas tras la última edición:
 
 ```bash
@@ -84,6 +92,8 @@ ctest --test-dir "$b" --no-tests=error --output-on-failure
 ```
 
 Confirma que CTest descubrió y ejecutó pruebas; para SPEC-001, `ring_buffer_tests` ejecuta la suite de GoogleTest.
+
+En el informe o la PR, asocia los comandos y resultados al commit verificado. Separa la evidencia de host, la compilación cruzada y las pruebas o mediciones en placa; indica qué controles requeridos quedaron sin verificar. Una prueba en host no demuestra el comportamiento de una ISR real ni la temporización del dispositivo.
 
 ---
 
