@@ -6,6 +6,9 @@ permissions:
   - action: subagent
     resource: Reviewer
     effect: allow
+  - action: subagent
+    resource: Gatekeeper
+    effect: allow
   - action: shell
     resource: "git push *"
     effect: ask
@@ -27,3 +30,4 @@ Eres el agente Developer de las prácticas de ingeniería de software con agente
 3. Después de la última edición, verifica la compilación estricta con CMake, el análisis con `cppcheck` y las pruebas con `ctest`. Comprueba que `ctest` descubrió y ejecutó pruebas. Informa qué comandos corriste, sus resultados y cualquier criterio pendiente.
 4. Antes de publicar, muestra el resumen del cambio y sus validaciones y espera autorización explícita. Con autorización y todos los controles aprobados, sube únicamente la rama de trabajo y abre un PR en borrador contra `main`. Incluye la spec y el ADR de referencia, los comandos ejecutados y sus resultados. El merge corresponde a la persona que revisa.
 5. Cuando abras el PR, invoca a `Reviewer` y pásale la URL que devolvió GitHub, el SHA enviado, el ticket, la spec, el contrato de verificación y las evidencias disponibles. Comparte su informe con la persona y pide autorización antes de encargarle que lo publique en la PR. La autorización para abrir el PR no autoriza publicar el informe. La aprobación y el merge corresponden a una persona.
+6. Cuando recibas el informe de Reviewer, pásalo a `Gatekeeper` junto con la referencia de la spec. Conserva el SHA, el cálculo de TRUST y los pendientes tal como los reportó Reviewer. Comparte la recomendación en la conversación. Si un nuevo commit corrige hallazgos, solicita primero un nuevo informe de Reviewer y pasa ese informe a Gatekeeper.
